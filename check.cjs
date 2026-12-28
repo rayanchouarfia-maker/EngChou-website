@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const read=f=>fs.readFileSync('dist/'+f,'utf8')
+const context=vm.createContext({console,assert})
+for(const f of ['all.min.js','modules.js','studio.js'])vm.runInContext(read(f),context,{filename:f})
+vm.runInContext(read('index.html').split('<script>')[1].split('setupStudio();')[0],context)
+vm.runInContext(`
+const solve=solveFreeformExpression
+for(const [input,expected] of Object.entries({'1x1000000':1000000,'1e3 + 2':1002,'-2^2':-4,'sin(pi/2)':1,'sqrt(144) + 5²':37,'0.1+0.2':0.3,'3(4+1)':15}))assert.equal(solve(input).displayResult,String(expected))
+for(const bad of ['1/0','sqrt(-1)','10^22','1+','2=','2=3','du/dt = 1'])assert.throws(()=>solve(bad))
+const roots=solve('3x² - 11x - 20 = 0')
+assert.equal(roots.displayResult,'x = -4/3,  x = 5')
+assert.equal(makePlot(roots).fn(5),0)
+assert.equal(solve('2x + 7 = 19').result,'6')
+assert.equal(TOOLS_CATALOG['tool-ohm'].compute({V:24,R:120}).result,.2)
+assert.equal(modules[1].calculate({m:2,v:10}).result,100)
+assert.ok(Math.abs(modules[0].calculate({T:20,H:100}).result-20)<1e-8)
+const p={rho:1,mu:1,H:1,dpdx:-4,U_top:1},bc={u0:0,uH:0}
+assert.equal(solveValidatedPDE('poiseuille',p,bc).points[20].y,.5)
+assert.equal(solveValidatedPDE('couette',{...p,dpdx:0},bc).points[20].y,.5)
+assert.ok(Math.abs(solveODE("y'(x)=y",{mode:'ivp',x0:0,x1:1,y0:1,y1:0}).points.at(-1).y-Math.E)<.001)
+`,context,{timeout:5000})
+console.log('23 checks passed')

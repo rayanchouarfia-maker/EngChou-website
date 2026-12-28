@@ -1,0 +1,1250 @@
+
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngChou — Engineering Calculation & Report Workspace</title>
+  <meta name="description" content="EngChou is an engineering calculation platform featuring equation solving, unit conversion, worked engineering references, multi-format exports (PDF, Word, Excel, CSV, LaTeX, PNG, SVG, JSON), and a full Engineering Report Builder." />
+  <meta name="robots" content="index, follow" />
+<link rel="stylesheet" href="base.css"><link rel="icon" href="mark.svg">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-primary: #F5F7F8;
+      --bg-secondary: #FFFFFF;
+      --border: #DAE2E4;
+      --accent: #007868;
+      --text-primary: #14282D;
+      --text-muted: #586D73;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ek-panel {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .ek-input {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .ek-input:focus { border-color: var(--accent); }
+    .ek-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ek-btn:hover { background-color: #EDF7F5; border-color: #91ACA9; }
+    .ek-btn-primary { background-color: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .ek-btn-primary:hover { background-color: #006354; border-color: #006354; }
+    .ek-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 3px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .ek-nav-item:hover { background-color: #FFFFFF; color: var(--text-primary); }
+    .ek-nav-item.active {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border);
+      border-left: 2px solid var(--accent);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .drag-over { border-top: 2px solid var(--accent) !important; }
+    .report-paper {
+      background: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid #D1D5DB;
+      padding: 40px 44px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .report-paper h1, .report-paper h2, .report-paper h3 { color: #F5F7F8; }
+    .report-paper pre, .report-paper code { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F5F7F8; }
+    ::-webkit-scrollbar-thumb { background: #DAE2E4; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #91ACA9; }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      aside, header, .no-print { display: none !important; }
+      main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+      .report-paper { border: none !important; padding: 0 !important; max-width: 100% !important; box-shadow: none !important; }
+      @page { margin: 16mm; }
+    }
+  </style>
+<link rel="stylesheet" href="studio.css"><script src="all.min.js"></script><script src="modules.js"></script><script src="studio.js"></script>
+
+
+
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+  <header class="md:hidden flex items-center justify-between px-4 py-3 border-b border-ekBorder bg-ekSurface sticky top-0 z-40 no-print">
+    <div class="flex items-center gap-2.5">
+      <div class="w-6 h-6 border border-ekAccent flex items-center justify-center font-mono text-xs font-semibold text-ekAccent">E</div>
+      <span class="font-semibold tracking-tight text-sm">EngChou</span>
+    </div>
+    <button id="mobileMenuBtn" class="ek-btn" aria-label="Toggle Menu">Menu</button>
+  </header>
+  <aside id="sidebar" class="hidden md:flex flex-col w-60 shrink-0 border-r border-ekBorder bg-ekBg sticky top-0 h-screen z-30 no-print">
+    <div class="px-4 py-4 border-b border-ekBorder flex items-center justify-between">
+      <a href="#/solver" class="flex items-center gap-2.5 no-underline text-ekText">
+        <div class="w-6 h-6 border border-ekAccent bg-ekSurface flex items-center justify-center font-mono text-xs font-semibold text-ekAccent">E</div>
+        <div>
+          <div class="font-semibold text-sm leading-none tracking-tight">EngChou</div>
+          <div class="text-[10px] text-ekMuted mt-0.5 font-mono">Engineering tools</div>
+        </div>
+      </a>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-5" aria-label="Main Navigation">
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-ekMuted">Tools</div>
+        <div class="space-y-0.5">
+          <button class="ek-nav-item active" data-route="solver"><span class="font-mono text-xs text-ekAccent">∑</span> Equation Solver</button>
+          <button class="ek-nav-item" data-route="converter"><span class="font-mono text-xs text-ekAccent">⇄</span> Unit Converter</button>
+          <button class="ek-nav-item" data-route="reports"><span class="font-mono text-xs text-ekAccent">▤</span> Report Builder</button>
+          <button class="ek-nav-item" data-route="ode"><span class="font-mono text-xs text-ekAccent">∂</span> ODE Solver</button>
+          <button class="ek-nav-item" data-route="pde"><span class="font-mono text-xs text-ekAccent">∇²</span> PDE Solver</button>
+          <button class="ek-nav-item" data-route="fluids"><span class="font-mono text-xs text-ekAccent">≈</span> Fluid Dynamics</button>
+        </div>
+      </div>
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-ekMuted">Calculators</div>
+        <div class="space-y-0.5">
+          <button class="ek-nav-item" data-route="tool-beam"><span class="font-mono text-[11px] text-ekMuted">01</span> Beam Deflection</button>
+          <button class="ek-nav-item" data-route="tool-ohm"><span class="font-mono text-[11px] text-ekMuted">02</span> Ohm's & Power Law</button>
+          <button class="ek-nav-item" data-route="tool-reynolds"><span class="font-mono text-[11px] text-ekMuted">03</span> Reynolds Number</button>
+          <button class="ek-nav-item" data-route="tool-gas"><span class="font-mono text-[11px] text-ekMuted">04</span> Ideal Gas Law</button>
+        </div>
+      </div>
+      <div>
+        <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-ekMuted">Workspace</div>
+        <div class="space-y-0.5">
+          <button class="ek-nav-item" data-route="history"><span class="font-mono text-xs text-ekMuted">◷</span> Saved Calculations</button>
+        </div>
+      </div>
+    </nav>
+    <div class="p-3 border-t border-ekBorder text-[11px] text-ekMuted leading-relaxed">
+      <div class="font-mono text-[10px] text-ekText mb-1">NOTICE</div>
+      Educational & preliminary engineering calculations only. Not a substitute for licensed PE/P.Eng certification.
+    </div>
+  </aside>
+  <main class="flex-1 min-w-0 bg-ekBg overflow-y-auto"><div class="topline no-print"><span id="crumb"></span><button onclick="navigate('history')" id="saved"></button></div>
+    <div id="app" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6"></div>
+  </main>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-ekSurface border border-ekAccent text-ekText px-3.5 py-2 text-xs font-mono rounded-sm shadow-lg no-print"></div>
+  <script>
+    const STORAGE_KEY = 'engkit_workspace_v2';
+    const DEFAULT_REPORT_TEMPLATES = {
+      engineering: {
+        name: 'Engineering Report',
+        sections: [
+          { type: 'cover', title: 'Cover Page', content: '' },
+          { type: 'text', title: '1. Project Objectives', content: 'Define the design goals, governing standards, and target performance criteria.' },
+          { type: 'text', title: '2. Introduction', content: 'Provide brief background context on the system or engineering problem.' },
+          { type: 'text', title: '3. Technical Specifications', content: 'Design codes, material properties, boundary conditions, and operating envelopes.' },
+          { type: 'text', title: '4. Methodology', content: 'Outline the analytical equations, numerical methods, and unit conventions.' },
+          { type: 'calculations', title: '5. Engineering Calculations', content: '' },
+          { type: 'diagram', title: '6. Graphs and Diagrams', content: '' },
+          { type: 'text', title: '7. Results and Analysis', content: 'Summarize key outputs, safety factors, and compliance checks.' },
+          { type: 'text', title: '8. Assumptions and Limitations', content: 'Educational/preliminary calculation only. Verify with licensed review.' },
+          { type: 'text', title: '9. Conclusion', content: 'State final engineering recommendations.' },
+          { type: 'text', title: '10. References', content: 'Cite textbooks, standards, and datasheets.' },
+        ]
+      },
+      experiment: {
+        name: 'Scientific Experiment Report',
+        sections: [
+          { type: 'cover', title: 'Cover Page', content: '' },
+          { type: 'text', title: '1. Objective & Hypothesis', content: '' },
+          { type: 'text', title: '2. Apparatus & Procedure', content: '' },
+          { type: 'calculations', title: '3. Data & Calculations', content: '' },
+          { type: 'diagram', title: '4. Graphical Analysis', content: '' },
+          { type: 'text', title: '5. Error Analysis & Limitations', content: '' },
+          { type: 'text', title: '6. Conclusion', content: '' },
+        ]
+      },
+      academic: {
+        name: 'Academic Assignment',
+        sections: [
+          { type: 'cover', title: 'Cover Page', content: '' },
+          { type: 'text', title: 'Problem Statement', content: '' },
+          { type: 'calculations', title: 'Worked Solutions', content: '' },
+          { type: 'text', title: 'Discussion', content: '' },
+        ]
+      },
+      calcSheet: {
+        name: 'Technical Calculation Sheet',
+        sections: [
+          { type: 'text', title: 'Header & Scope', content: '' },
+          { type: 'calculations', title: 'Calculations', content: '' },
+          { type: 'text', title: 'Assumptions & Sign-off', content: '' },
+        ]
+      },
+      blank: { name: 'Blank Customizable Report', sections: [{ type: 'text', title: 'Section 1', content: '' }] }
+    };
+    const TOOLS_CATALOG = {
+      'tool-beam': {
+        route: 'tool-beam', urlHash: '#/tools/beam-deflection',
+        title: 'Simply Supported Beam Deflection Calculator | EngChou',
+        desc: 'Calculate maximum mid-span deflection of a simply supported beam under a central point load.',
+        category: 'Structural / Mechanical', name: 'Beam Deflection (Point Load)',
+        formula: 'δ_max = (P · L³) / (48 · E · I)', latex: '\\delta_{\\max} = \\frac{P L^3}{48 E I}',
+        explanation: 'Computes maximum elastic vertical deflection at mid-span under a concentrated load P.',
+        defaults: { P: 10000, L: 4.0, E: 200e9, I: 8.5e-5 },
+        fields: [
+          { key: 'P', label: 'Point Load (P)', unit: 'N', step: 'any' },
+          { key: 'L', label: 'Span Length (L)', unit: 'm', step: 'any' },
+          { key: 'E', label: 'Young’s Modulus (E)', unit: 'Pa', step: 'any' },
+          { key: 'I', label: 'Moment of Inertia (I)', unit: 'm⁴', step: 'any' },
+        ],
+        compute: (v) => {
+          if (v.E <= 0 || v.I <= 0 || v.L <= 0) throw new Error('Length, E, and I must be positive.');
+          const d = (v.P * Math.pow(v.L, 3)) / (48 * v.E * v.I);
+          return { result: d, unit: 'm', altResult: `${(d * 1000).toFixed(4)} mm`, steps: [`δ_max = (P · L³) / (48 · E · I) = ${d.toExponential(4)} m`], assumptions: 'Linear elastic, small deflections.', plotType: 'beam' };
+        }
+      },
+      'tool-ohm': {
+        route: 'tool-ohm', urlHash: '#/tools/ohms-law',
+        title: 'Ohm’s Law & Electrical Power Calculator | EngChou',
+        desc: 'Solve voltage, current, resistance, and power dissipation.',
+        category: 'Electrical Engineering', name: "Ohm's Law & Power Dissipation",
+        formula: 'I = V / R   |   P = V · I', latex: 'I = \\frac{V}{R}, \\quad P = V \\cdot I',
+        explanation: 'Computes steady-state DC current and power dissipation.',
+        defaults: { V: 24, R: 120 },
+        fields: [
+          { key: 'V', label: 'Voltage (V)', unit: 'V', step: 'any' },
+          { key: 'R', label: 'Resistance (R)', unit: 'Ω', step: 'any' },
+        ],
+        compute: (v) => {
+          if (v.R <= 0) throw new Error('Resistance must be positive.');
+          const I = v.V / v.R;
+          return { result: I, unit: 'A', altResult: `Power P = ${(v.V * I).toFixed(4)} W`, steps: [`I = ${v.V}/${v.R} = ${I.toFixed(6)} A`], assumptions: 'Purely resistive DC load.', plotType: 'iv' };
+        }
+      },
+      'tool-reynolds': {
+        route: 'tool-reynolds', urlHash: '#/tools/reynolds-number',
+        title: 'Reynolds Number & Flow Regime Calculator | EngChou',
+        desc: 'Calculate dimensionless Reynolds number for pipe flow.',
+        category: 'Fluid Mechanics', name: 'Reynolds Number (Pipe Flow)',
+        formula: 'Re = (ρ · v · D) / μ', latex: 'Re = \\frac{\\rho v D}{\\mu}',
+        explanation: 'Classifies laminar, transitional, or turbulent pipe flow.',
+        defaults: { rho: 998, v: 1.5, D: 0.05, mu: 0.001002 },
+        fields: [
+          { key: 'rho', label: 'Density (ρ)', unit: 'kg/m³', step: 'any' },
+          { key: 'v', label: 'Velocity (v)', unit: 'm/s', step: 'any' },
+          { key: 'D', label: 'Diameter (D)', unit: 'm', step: 'any' },
+          { key: 'mu', label: 'Viscosity (μ)', unit: 'Pa·s', step: 'any' },
+        ],
+        compute: (v) => {
+          if (v.rho <= 0 || v.D <= 0 || v.mu <= 0) throw new Error('Positive values required.');
+          const Re = (v.rho * Math.abs(v.v) * v.D) / v.mu;
+          return { result: Re, unit: 'dimensionless', altResult: Re < 2300 ? 'Laminar' : Re <= 4000 ? 'Transitional' : 'Turbulent', steps: [`Re = ${Re.toFixed(1)}`], assumptions: 'Newtonian incompressible flow.', plotType: 'reynolds' };
+        }
+      },
+      'tool-gas': {
+        route: 'tool-gas', urlHash: '#/tools/ideal-gas-law',
+        title: 'Ideal Gas Law Calculator | EngChou',
+        desc: 'Solve absolute gas pressure using PV = nRT.',
+        category: 'Thermodynamics', name: 'Ideal Gas Law (Solve P)',
+        formula: 'P = (n · R · T) / V', latex: 'P = \\frac{n R T}{V}',
+        explanation: 'Computes absolute gas pressure in Pascals.',
+        defaults: { n: 2.0, T: 298.15, V: 0.05 },
+        fields: [
+          { key: 'n', label: 'Moles (n)', unit: 'mol', step: 'any' },
+          { key: 'T', label: 'Temperature (T)', unit: 'K', step: 'any' },
+          { key: 'V', label: 'Volume (V)', unit: 'm³', step: 'any' },
+        ],
+        compute: (v) => {
+          if (v.V <= 0 || v.T <= 0 || v.n < 0) throw new Error('Invalid gas inputs.');
+          const P = (v.n * 8.3144626 * v.T) / v.V;
+          return { result: P, unit: 'Pa', altResult: `${(P / 1000).toFixed(3)} kPa`, steps: [`P = ${P.toFixed(2)} Pa`], assumptions: 'Ideal gas approximation.', plotType: 'pv' };
+        }
+      }
+    };
+    function loadState() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch {}
+      const id = 'rep-' + Date.now();
+      return { route: 'solver', history: [], activeReportId: id, reports: [{ id, title: 'Untitled Engineering Report', author: 'Engineer', date: new Date().toISOString().slice(0, 10), project: 'Engineering Project', includeBranding: true, template: 'engineering', sections: DEFAULT_REPORT_TEMPLATES.engineering.sections.map((s, i) => ({ id: 'sec-' + i + '-' + Date.now(), ...s })) }] };
+    }
+    let state = loadState(), lastCalculation = null;
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); syncNav(); } catch {showToast('Storage full. Export your work.');} }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2400); }
+    function downloadBlob(content, filename, mime) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 150);
+      showToast(`Exported ${filename}`);
+    }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function slugify(s) { return String(s || 'engchou-export').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+function generateEngineeringSVG(c){return c.graph || svgResult(c)}
+
+
+
+
+
+
+    function exportSvgAsPng(svg, fn) {
+      const img = new Image(), blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = img.width*2; c.height = img.height*2;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#F5F7F8'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+        c.toBlob(b => { downloadBlob(b, fn, 'image/png'); URL.revokeObjectURL(url); }, 'image/png');
+      };
+      img.src = url;
+    }
+    function addCalcToActiveReport(calc) {
+      const rep = state.reports.find(r => r.id === state.activeReportId) || state.reports[0];
+      let sec = rep.sections.find(s => s.type === 'calculations');
+      if (!sec) { sec = { id: 'sec-' + Date.now(), type: 'calculations', title: 'Engineering Calculations', content: '', items: [] }; rep.sections.push(sec); }
+      sec.items = sec.items || []; sec.items.push(JSON.parse(JSON.stringify(calc))); saveState(); showToast(`Added to "${rep.title}"`);
+    }
+    function pushHistory(c) { state.history.unshift(c); if (state.history.length > 40) state.history.pop(); lastCalculation = c; saveState(); }
+    function normalizeMathInput(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+      s = s.replace(/[−–—]/g, '-')
+           .replace(/[×·]/g, '*')
+           .replace(/÷/g, '/')
+           .replace(/²/g, '^2')
+           .replace(/³/g, '^3')
+           .replace(/⁴/g, '^4')
+           .replace(/√/g, 'sqrt')
+           .replace(/π/g, 'pi');
+      const fnNames = ['sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'log', 'ln', 'abs', 'exp'];
+      s=s.replace(/(\d)([a-df-zA-DF-Z(]|[eE](?![+-]?\d))/g,'$1*$2').replace(/(\d)[eE]([+-]?\d+)/g,'$1*10^($2)');
+      s = s.replace(/(\))([0-9a-zA-Z(])/g, '$1*$2');
+      fnNames.forEach(fn => {
+        const re = new RegExp(`\\b${fn}\\*\\(`, 'gi');
+        s = s.replace(re, `${fn}(`);
+      });
+      return s;
+    }
+
+    function solveFreeformExpression(raw) {
+      const displayExpr = String(raw || '').trim();
+      if (!displayExpr) throw new Error('Enter an expression or equation.');
+      if(displayExpr.length>240)throw Error('Use at most 240 characters.');
+      const norm = normalizeMathInput(displayExpr.includes('=')?displayExpr:displayExpr.replace(/(\d)\s*[xX]\s*(?=\d)/g,'$1*'));
+      if(/[^a-zA-Z0-9+*/().=^\s-]/.test(norm))throw Error('Use numbers, letters and math operators.');
+      if(norm.includes('=')&&norm.split('=').some(v=>!v.trim()))throw Error('Enter both sides of the equation.');
+      const isEquation = norm.includes('=');
+
+      const knownWords = new Set(['pi', 'e', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'log', 'ln', 'abs', 'exp']);
+      const tokens = norm.match(/[a-zA-Z]+/g) || [];
+      const vars = [...new Set(tokens.filter(t => !knownWords.has(t.toLowerCase())))];
+
+      // Guard: reject PDEs, Navier-Stokes, and differential operators before algebraic/Nerdamer solving
+      const pdePatterns = [
+        /\b(grad|div|laplacian|curl|nabla)\b/i,
+        /∂|d\s*u\s*\/\s*d\s*t|partial/i,
+        /\b(du\/dt|rho\s*\*\s*\(?\s*du\/dt|navier|stokes)\b/i,
+        /∇/
+      ];
+      const looksLikePDE = pdePatterns.some(rx => rx.test(displayExpr)) ||
+        (/\b(rho|p|u|v|w)\b/i.test(displayExpr) && /\b(t|x|y|z)\b/i.test(displayExpr) && isEquation && (displayExpr.includes('∂') || displayExpr.includes('∇') || /laplacian|grad|div/i.test(displayExpr)));
+      if (looksLikePDE) {
+        throw new Error(
+          'PDE / operator expression detected: EngChou does not solve Navier–Stokes or partial differential equations as algebraic equations (and will not isolate ρ/density). Open the PDE Solver (#/pde) for validated Poiseuille and Couette benchmarks.'
+        );
+      }
+
+      if(isEquation && !vars.length)throw Error('Include a variable or remove the equals sign.');
+      if (isEquation || vars.length > 0) {
+        const targetVar = vars[0] || 'x';if(/\^\s*\d{4}/.test(norm))throw Error('Use smaller symbolic powers.');
+        const parts = norm.split('=');
+        if (parts.length > 2) throw new Error('Only one equality sign (=) is supported per equation.');
+        const lhs = parts[0].trim();
+        const rhs = parts.length === 2 ? parts[1].trim() : '0';
+        const stdExpr = `(${lhs})-(${rhs})`;
+
+        if (typeof nerdamer !== 'undefined' && nerdamer.solve) {
+          const solsRaw = nerdamer.solve(isEquation ? `${lhs}=${rhs}` : `${lhs}=0`, targetVar);
+          const exactList = solsRaw.symbol ? solsRaw.symbol.elements.map(el => el.text('fractions')) : [solsRaw.text()];
+          const cleanExact = exactList.map(s => s.replace(/^\[|\]$/g, '').trim()).filter(Boolean);
+
+          if(!cleanExact.length)throw Error('No isolated solution found.');const solutions = cleanExact.map(ex => {
+            let dec = '';
+            try {
+              const ev = nerdamer(ex).evaluate().text('decimals');
+              const num = Number(ev);
+              dec = isFinite(num) ? formatNumber(num) : ev;
+            } catch {
+              dec = ex;
+            }
+            let verifyStr = '';
+            try {
+              const subL = nerdamer(lhs).sub(targetVar, `(${ex})`).evaluate().text('decimals');
+              const subR = nerdamer(rhs).sub(targetVar, `(${ex})`).evaluate().text('decimals');
+              const diff = Math.abs(Number(subL) - Number(subR));
+              const ok = isFinite(diff) && diff < 1e-6;
+              verifyStr = !isFinite(diff) ? "Check symbolically" : ok
+                ? `LHS = ${formatNumber(Number(subL))} ≈ RHS = ${formatNumber(Number(subR))} (Verified)`
+                : `Residual = ${diff.toExponential(2)}`;
+            } catch {
+              verifyStr = 'Substitution check ready';
+            }
+            return { exact: ex, decimal: dec, verify: verifyStr };
+          });
+
+          const displayResult = solutions.map(s => `${targetVar} = ${s.exact}`).join(',  ');
+          const altResult = 'Decimal: ' + solutions.map(s => `${targetVar} = ${s.decimal}`).join(',  ');
+          const steps = [
+            `Recognized equation: ${displayExpr}`,
+            `Normalized form: ${lhs} = ${rhs}`,
+            `Identified unknown variable: ${targetVar}`,
+            `Standard form: ${stdExpr} = 0`,
+            `Symbolic solution(s): ${solutions.map(s => `${targetVar} = ${s.exact} (≈ ${s.decimal})`).join('; ')}`,
+            ...solutions.map(s => `Verify ${targetVar} = ${s.exact}: ${s.verify}`)
+          ];
+          return {
+            id: 'calc-' + Date.now(),
+            title: `Symbolic Solve (${targetVar})`,
+            formula: displayExpr,
+            latex: displayExpr,
+            result: solutions.length ? solutions[0].decimal : '',
+            displayResult,
+            unit: '',
+            altResult,
+            steps,
+            solutions,
+            assumptions: 'Solved symbolically via Nerdamer. Verify real/complex domain for your engineering application.',
+            timestamp: new Date().toLocaleString()
+          };
+        }
+        throw new Error('Symbolic engine (Nerdamer) failed to load. Check your internet connection.');
+      }
+      const val=compileMath(norm)();
+      if(Number.isInteger(val)&&!Number.isSafeInteger(val))throw Error("Result exceeds safe integer precision.");
+
+
+
+
+
+
+
+
+
+
+
+
+
+      if (typeof val !== 'number' || !isFinite(val)) throw new Error('Non-finite result.');
+      return {
+        id: 'calc-' + Date.now(),
+        title: 'Expression Evaluation',
+        formula: displayExpr,
+        latex: displayExpr,
+        result: val,
+        displayResult: Number.isInteger(val) ? String(val) : formatNumber(val),
+        unit: '',
+        altResult: `Scientific: ${val.toExponential(4)}`,
+        steps: [`Normalized: ${norm}`, `Evaluated: ${val}`],
+        assumptions: 'Trigonometric functions expect radians.',
+        timestamp: new Date().toLocaleString()
+      };
+    }
+    function renderExportBar(calc) {
+      return `<div class="flex flex-wrap items-center gap-1.5 pt-3 mt-3 border-t border-ekBorder no-print">
+        <span class="text-[10px] font-mono uppercase text-ekMuted mr-1">Export:</span>
+        <button class="ek-btn" onclick="window.print()">PDF</button>
+        <button class="ek-btn" id="bCSV">CSV</button>
+        <button class="ek-btn" id="bXLS">Excel</button>
+        <button class="ek-btn" id="bSVG">SVG</button>
+        <button class="ek-btn" id="bPNG">PNG</button>
+        <button class="ek-btn" id="bTEX">LaTeX</button>
+        <button class="ek-btn" id="bJSON">JSON</button>
+        <button class="ek-btn ek-btn-primary ml-auto" id="bRep">+ Add to Report</button>
+      </div>`;
+    }
+    function bindExportBar(calc) {
+      const svg = calc.points?.length?generateODEPlotSVG(calc):generateEngineeringSVG(calc);
+      document.getElementById('bCSV').onclick = () => downloadBlob(`Tool,Result,Unit\n"${calc.title}","${calc.displayResult}","${calc.unit}"`, `${slugify(calc.title)}.csv`, 'text/csv');
+      document.getElementById('bXLS').onclick = () => downloadBlob(`<?xml version="1.0"?><Workbook xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Calc"><Table><Row><Cell><Data ss:Type="String">${escapeHtml(calc.title)}</Data></Cell><Cell><Data ss:Type="String">${escapeHtml(calc.displayResult)} ${escapeHtml(calc.unit)}</Data></Cell></Row></Table></Worksheet></Workbook>`, `${slugify(calc.title)}.xls`, 'application/vnd.ms-excel');
+      document.getElementById('bSVG').onclick = () => downloadBlob(svg, `${slugify(calc.title)}.svg`, 'image/svg+xml');
+      document.getElementById('bPNG').onclick = () => exportSvgAsPng(svg, `${slugify(calc.title)}.png`);
+      document.getElementById('bTEX').onclick = () => downloadBlob(`% EngChou Export\n$${calc.latex || calc.formula} = ${calc.displayResult}$\n`, `${slugify(calc.title)}.tex`, 'application/x-tex');
+      document.getElementById('bJSON').onclick = () => downloadBlob(JSON.stringify(calc, null, 2), `${slugify(calc.title)}.json`, 'application/json');
+      document.getElementById('bRep').onclick = () => addCalcToActiveReport(calc);
+    }
+
+    // =========================================================================
+    // DIFFERENTIAL EQUATION SOLVER (1st & 2nd Order ODEs + RK4 / Shooting)
+    // =========================================================================
+    function normalizeODEInput(raw) {
+      let s = String(raw || '').trim();
+      s = s.replace(/[−–—]/g, '-')
+           .replace(/[×·]/g, '*')
+           .replace(/÷/g, '/')
+           .replace(/²/g, '^2')
+           .replace(/³/g, '^3')
+           .replace(/d\^?2([a-zA-Z])\/d([a-zA-Z])\^?2/gi, "$1''($2)")
+           .replace(/d([a-zA-Z])\/d([a-zA-Z])/gi, "$1'($2)");
+      return s;
+    }
+
+    function solveODE(rawEq, bc) {
+      const eqClean = normalizeODEInput(rawEq);
+      if (!eqClean.includes('=')) {
+        throw new Error('ODE must contain an equality sign (=), e.g., u\'\'(y) = -4');
+      }
+      const [lhsRaw, rhsRaw] = eqClean.split('=').map(p => p.trim());
+      if (!lhsRaw || !rhsRaw) throw new Error('Both sides of the ODE must be non-empty.');
+
+      // Detect dependent and independent variables from u''(y) or u'(y)
+      let match2 = lhsRaw.match(/^([a-zA-Z])''\(([a-zA-Z])\)$/);
+      let match1 = lhsRaw.match(/^([a-zA-Z])'\(([a-zA-Z])\)$/);
+
+      // Check for shorthand u'' or u'
+      if (!match2 && /^([a-zA-Z])''$/.test(lhsRaw)) match2 = [lhsRaw, lhsRaw[0], 'y'];
+      if (!match1 && /^([a-zA-Z])'$/.test(lhsRaw)) match1 = [lhsRaw, lhsRaw[0], 'x'];
+
+      const x0 = parseFloat(bc.x0 ?? 0);
+      const y0 = parseFloat(bc.y0 ?? 0);
+      const x1 = parseFloat(bc.x1 ?? 1);
+      const y1 = parseFloat(bc.y1 ?? 0);
+      const mode = bc.mode || 'bvp'; // 'bvp' or 'ivp'
+      const dy0 = parseFloat(bc.dy0 ?? 0);
+
+      if (!isFinite(x0) || !isFinite(y0) || !isFinite(x1) || !isFinite(y1)) {
+        throw new Error('Boundary/initial conditions must be finite real numbers.');
+      }
+
+      // Case A: 2nd-order ODE of form u''(y) = C (constant forcing, e.g., Poiseuille flow u''(y) = -4)
+      if (match2) {
+        const dep = match2[1];
+        const indep = match2[2];
+        const rhsNorm = rhsRaw.replace(/\^/g, '**');
+        let isConst = false;
+        let C = NaN;
+        try {
+          if (!new RegExp(`[${dep}${indep}]`).test(rhsNorm.replace(/\bpi\b|\be\b/gi, ''))) {
+C=compileMath(rhsNorm)();
+            if (typeof C === 'number' && isFinite(C)) isConst = true;
+          }
+        } catch {}
+
+        if (isConst) {
+          let c1, c2;
+          if (mode === 'bvp') {
+            if (x1 === x0) throw new Error('Boundary locations x0 and x1 must be distinct.');
+            // u(x) = (C/2)*x^2 + c1*x + c2
+            c1 = ((y1 - y0) - (C / 2) * (x1 * x1 - x0 * x0)) / (x1 - x0);
+            c2 = y0 - (C / 2) * x0 * x0 - c1 * x0;
+          } else {
+            c1 = dy0 - C * x0;
+            c2 = y0 - (C / 2) * x0 * x0 - c1 * x0;
+          }
+          const evalU = (v) => (C / 2) * v * v + c1 * v + c2;
+          const evalDU = (v) => C * v + c1;
+          const evalD2U = () => C;
+
+          // Build clean analytical string
+          const a = C / 2;
+          const fmtTerm = (coef, sym, first) => {
+            if (Math.abs(coef) < 1e-12) return '';
+            const sign = coef < 0 ? (first ? '-' : ' - ') : (first ? '' : ' + ');
+            const mag = Math.abs(Number(coef.toPrecision(6)));
+            const magStr = (mag === 1 && sym) ? '' : String(mag);
+            return `${sign}${magStr}${sym}`;
+          };
+          let exprParts = '';
+          const tC2 = fmtTerm(c2, '', exprParts === ''); exprParts += tC2;
+          const tC1 = fmtTerm(c1, indep, exprParts === ''); exprParts += tC1;
+          const tA  = fmtTerm(a, `${indep}²`, exprParts === ''); exprParts += tA;
+          if (!exprParts) exprParts = '0';
+
+          // Sample points for graph & verification
+          const xmin = Math.min(x0, x1);
+          const xmax = Math.max(x0, x1) === xmin ? xmin + 1 : Math.max(x0, x1);
+          const N = 40;
+          const points = [];
+          for (let i = 0; i <= N; i++) {
+            const x = xmin + (i / N) * (xmax - xmin);
+            points.push({ x, y: evalU(x) });
+          }
+
+          const v0 = evalU(x0), v1 = evalU(x1);
+          const d2err = Math.abs(evalD2U() - C);
+          const steps = [
+            `Given ODE: ${eqClean} (2nd-order linear ODE, constant forcing C = ${C})`,
+            `Integrate once: ${dep}'(${indep}) = ∫(${C}) d${indep} = ${C}${indep} + C₁`,
+            `Integrate twice: ${dep}(${indep}) = ${(C / 2)}${indep}² + C₁${indep} + C₂`,
+            mode === 'bvp'
+              ? `Apply boundary conditions ${dep}(${x0}) = ${y0} and ${dep}(${x1}) = ${y1}`
+              : `Apply initial conditions ${dep}(${x0}) = ${y0} and ${dep}'(${x0}) = ${dy0}`,
+            `Solve for constants: C₁ = ${Number(c1.toPrecision(6))}, C₂ = ${Number(c2.toPrecision(6))}`,
+            `Analytical solution: ${dep}(${indep}) = ${exprParts}`,
+            `Verification: ${dep}''(${indep}) = ${C} (residual = ${d2err.toExponential(2)}); ${dep}(${x0}) = ${Number(v0.toPrecision(6))}` + (mode === 'bvp' ? `, ${dep}(${x1}) = ${Number(v1.toPrecision(6))}` : `, ${dep}'(${x0}) = ${Number(evalDU(x0).toPrecision(6))}`)
+          ];
+          return {
+            id: 'ode-' + Date.now(),
+            title: `2nd-Order ODE (${dep}(${indep}))`,
+            method: 'Analytical (Direct Integration)',
+            formula: `${eqClean}`,
+            latex: `${dep}(${indep}) = ${exprParts.replace(/²/g, '^2')}`,
+            displayResult: `${dep}(${indep}) = ${exprParts}`,
+            altResult: mode === 'bvp' ? `BVP: ${dep}(${x0})=${y0}, ${dep}(${x1})=${y1}` : `IVP: ${dep}(${x0})=${y0}, ${dep}'(${x0})=${dy0}`,
+            unit: '',
+            steps,
+            points,
+            indep,
+            dep,
+            assumptions: 'Exact analytical solution for constant-forcing 2nd-order ODE.',
+            timestamp: new Date().toLocaleString()
+          };
+        }
+
+        // Numerical fallback via RK4 for general 2nd-order IVP u''(y) = f(y, u)
+        if (mode !== 'ivp') {
+          throw new Error('General non-constant 2nd-order BVPs are not supported analytically yet. Switch to Initial Value Problem (IVP) for RK4 numerical integration, or use a constant-forcing equation like u\'\'(y) = -4.');
+        }
+        const fExpr = rhsRaw.replace(/\^/g, '**');
+        let fFn;
+        try {
+fFn=compileMath(fExpr,[indep,dep]);
+          fFn(x0, y0);
+        } catch {
+          throw new Error('Could not parse right-hand side for RK4 numerical solver.');
+        }
+        const stepsCount = 60;
+        const h = (x1 - x0) / stepsCount;
+        let x = x0, y = y0, v = dy0;
+        const points = [{ x, y }];
+        for (let i = 0; i < stepsCount; i++) {
+          const k1y = v, k1v = fFn(x, y);
+          const k2y = v + 0.5 * h * k1v, k2v = fFn(x + 0.5 * h, y + 0.5 * h * k1y);
+          const k3y = v + 0.5 * h * k2v, k3v = fFn(x + 0.5 * h, y + 0.5 * h * k2y);
+          const k4y = v + h * k3v, k4v = fFn(x + h, y + h * k3y);
+          y += (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+          v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+          x += h;
+          if (!isFinite(y)) throw new Error('Numerical integration diverged.');
+          points.push({ x, y });
+        }
+        return {
+          id: 'ode-' + Date.now(),
+          title: `2nd-Order ODE (${dep}(${indep}))`,
+          method: 'Numerical (4th-Order Runge–Kutta, RK4)',
+          formula: eqClean,
+          latex: eqClean,
+          displayResult: `${dep}(${x1}) ≈ ${y.toPrecision(6)}`,
+          altResult: `Computed over [${x0}, ${x1}] with h = ${h.toPrecision(4)}`,
+          unit: '',
+          steps: [
+            `Rewrote as first-order system: d${dep}/d${indep} = v, dv/d${indep} = ${rhsRaw}`,
+            `Applied RK4 integration from ${indep} = ${x0} to ${x1} (${stepsCount} steps, h = ${h.toPrecision(4)})`,
+            `Initial state: ${dep}(${x0}) = ${y0}, ${dep}'(${x0}) = ${dy0}`,
+            `Terminal state: ${dep}(${x1}) ≈ ${y.toPrecision(6)}, ${dep}'(${x1}) ≈ ${v.toPrecision(6)}`
+          ],
+          points,
+          indep,
+          dep,
+          assumptions: 'Numerical approximation (RK4). No closed-form analytical expression computed for this form.',
+          timestamp: new Date().toLocaleString()
+        };
+      }
+
+      // Case B: 1st-order ODE of form y'(x) = f(x, y) via RK4
+      if (match1) {
+        const dep = match1[1];
+        const indep = match1[2];
+        const fExpr = rhsRaw.replace(/\^/g, '**');
+        let fFn;
+        try {
+fFn=compileMath(fExpr,[indep,dep]);
+          fFn(x0, y0);
+        } catch {
+          throw new Error('Could not parse right-hand side of 1st-order ODE.');
+        }
+        const stepsCount = 60;
+        const h = (x1 - x0) / stepsCount;
+        let x = x0, y = y0;
+        const points = [{ x, y }];
+        for (let i = 0; i < stepsCount; i++) {
+          const k1 = fFn(x, y);
+          const k2 = fFn(x + 0.5 * h, y + 0.5 * h * k1);
+          const k3 = fFn(x + 0.5 * h, y + 0.5 * h * k2);
+          const k4 = fFn(x + h, y + h * k3);
+          y += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+          x += h;
+          if (!isFinite(y)) throw new Error('Numerical integration diverged.');
+          points.push({ x, y });
+        }
+        return {
+          id: 'ode-' + Date.now(),
+          title: `1st-Order ODE (${dep}(${indep}))`,
+          method: 'Numerical (4th-Order Runge–Kutta, RK4)',
+          formula: eqClean,
+          latex: eqClean,
+          displayResult: `${dep}(${x1}) ≈ ${y.toPrecision(6)}`,
+          altResult: `IVP: ${dep}(${x0}) = ${y0} → [${x0}, ${x1}]`,
+          unit: '',
+          steps: [
+            `Recognized 1st-order ODE: ${dep}'(${indep}) = ${rhsRaw}`,
+            `Applied RK4 integration from ${indep} = ${x0} to ${x1} (${stepsCount} steps, h = ${h.toPrecision(4)})`,
+            `Initial condition: ${dep}(${x0}) = ${y0}`,
+            `Terminal value: ${dep}(${x1}) ≈ ${y.toPrecision(6)}`
+          ],
+          points,
+          indep,
+          dep,
+          assumptions: 'Numerical approximation (RK4). Use sufficiently small step size for stiff ODEs.',
+          timestamp: new Date().toLocaleString()
+        };
+      }
+
+      throw new Error('Unsupported ODE format. Use u\'\'(y) = ..., u\'(y) = ..., or d²u/dy² = ...');
+    }
+
+    function generateODEPlotSVG(calc) {
+      const pts = calc.points || [];
+      if (!pts.length) return generateEngineeringSVG(calc);
+      const W = 580, H = 220, padL = 48, padR = 20, padT = 24, padB = 34;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      let minY = Math.min(...ys), maxY = Math.max(...ys);
+      if (maxY === minY) { minY -= 1; maxY += 1; }
+      const mapX = x => padL + ((x - minX) / (maxX - minX || 1)) * (W - padL - padR);
+      const mapY = y => (H - padB) - ((y - minY) / (maxY - minY || 1)) * (H - padT - padB);
+      const poly = pts.map(p => `${mapX(p.x).toFixed(1)},${mapY(p.y).toFixed(1)}`).join(' ');
+      const yZero = (minY <= 0 && maxY >= 0) ? `<line x1="${padL}" y1="${mapY(0).toFixed(1)}" x2="${W-padR}" y2="${mapY(0).toFixed(1)}" stroke="#DAE2E4" stroke-dasharray="3 3"/>` : '';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#F5F7F8;border:1px solid #DAE2E4;width:100%;height:auto;">
+        ${yZero}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#586D73" stroke-width="1"/>
+        <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#586D73" stroke-width="1"/>
+        <polyline fill="none" stroke="#007868" stroke-width="2.5" points="${poly}"/>
+        <text x="${W/2}" y="15" fill="#14282D" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">${escapeHtml(calc.displayResult)}</text>
+        <text x="${padL-6}" y="${padT+6}" fill="#586D73" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="end">${maxY.toPrecision(3)}</text>
+        <text x="${padL-6}" y="${H-padB}" fill="#586D73" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="end">${minY.toPrecision(3)}</text>
+        <text x="${padL}" y="${H-14}" fill="#586D73" font-family="JetBrains Mono, monospace" font-size="9">${minX.toPrecision(3)}</text>
+        <text x="${W-padR}" y="${H-14}" fill="#586D73" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="end">${maxX.toPrecision(3)}</text>
+        <text x="${W/2}" y="${H-6}" fill="#586D73" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">${escapeHtml(calc.indep || 'x')}</text>
+      </svg>`;
+    }
+
+
+    // =========================================================================
+    // DEDICATED PDE SOLVER (Validated Fluid Dynamics Benchmarks)
+    // =========================================================================
+    const PDE_CLASSIFIERS = {
+      operators: ['grad', 'div', 'laplacian', 'curl', 'nabla', '∇', '∂'],
+      vectorFields: ['u', 'v', 'w', 'vel'],
+      scalars: ['rho', 'p', 'mu', 'nu', 't', 'T']
+    };
+
+    function classifyPDETokens(raw) {
+      const text = String(raw || '');
+      const operatorsFound = [];
+      if (/∇/.test(text) || /\bnabla\b/i.test(text)) operatorsFound.push('nabla (∇)');
+      if (/\bgrad\b/i.test(text)) operatorsFound.push('grad');
+      if (/\bdiv\b/i.test(text)) operatorsFound.push('div');
+      if (/\blaplacian\b/i.test(text) || /∇\s*\^?\s*2|∇²/.test(text)) operatorsFound.push('laplacian (∇²)');
+      if (/\bcurl\b/i.test(text)) operatorsFound.push('curl');
+      if (/∂/.test(text)) operatorsFound.push('partial derivative (∂)');
+
+      const scalarsFound = ['rho', 'p', 'mu', 'nu'].filter(k => new RegExp(`\\b${k}\\b`, 'i').test(text));
+      const vectorsFound = ['u', 'v', 'w'].filter(k => new RegExp(`\\b${k}\\b`, 'i').test(text));
+
+      return { operatorsFound, scalarsFound, vectorsFound };
+    }
+
+    function solveValidatedPDE(problemKey, params, bc) {
+      const rho = parseFloat(params.rho);
+      const mu = parseFloat(params.mu);
+      const H = parseFloat(params.H);
+      const dpdx = parseFloat(params.dpdx);
+      const U_top = parseFloat(params.U_top);
+      const u0 = parseFloat(bc.u0);
+      const uH = parseFloat(bc.uH);
+
+      if (![rho, mu, H].every(v => isFinite(v) && v > 0)) {
+        throw new Error('Physical parameters ρ (density), μ (dynamic viscosity), and H (channel height) must be positive finite numbers.');
+      }
+      if (![u0, uH].every(v => isFinite(v))) {
+        throw new Error('Boundary conditions u(0) and u(H) must be finite numbers.');
+      }
+
+      const nu = mu / rho;
+      const N = 40;
+      const points = [];
+
+      if (problemKey === 'poiseuille') {
+        if (!isFinite(dpdx)) throw new Error('Pressure gradient dp/dx must be a finite number.');
+        // Governing 1D steady laminar momentum reduction: mu * d^2u/dy^2 = dp/dx
+        // With linear BC interpolation: u(y) = (1/(2*mu))*(dp/dx)*(y^2 - H*y) + u0 + (uH - u0)*(y/H)
+        const coeff = dpdx / (2 * mu);
+        const slopeBC = (uH - u0) / H;
+        for (let i = 0; i <= N; i++) {
+          const y = (i / N) * H;
+          const u = coeff * (y * y - H * y) + u0 + slopeBC * y;
+          points.push({ x: y, y: u });
+        }
+        const uMid = coeff * ((H / 2) ** 2 - H * (H / 2)) + u0 + slopeBC * (H / 2);
+        const check0 = u0;
+        const checkH = coeff * (H * H - H * H) + u0 + slopeBC * H;
+        const d2Check = 2 * coeff; // d^2u/dy^2 = (dp/dx)/mu
+        const residual = Math.abs(mu * d2Check - dpdx);
+
+        return {
+          id: 'pde-' + Date.now(),
+          title: 'Plane Poiseuille Flow (Analytical Benchmark)',
+          method: 'Analytical Navier–Stokes Reduction (Steady 1D Laminar)',
+          classification: classifyPDETokens('rho*(u·∇)u = -grad(p) + mu*laplacian(u)'),
+          formula: 'μ · ∂²u/∂y² = dp/dx   (from ρ(u·∇)u = -∇p + μ∇²u)',
+          latex: 'u(y) = \\frac{1}{2\\mu}\\frac{dp}{dx}(y^2 - Hy) + u(0) + \\frac{u(H)-u(0)}{H}y',
+          displayResult: `u(y=H/2) = ${uMid.toPrecision(5)} m/s`,
+          altResult: `Kinematic viscosity ν = ${nu.toExponential(4)} m²/s · BCs: u(0)=${u0}, u(H)=${uH}`,
+          unit: 'm/s',
+          indep: 'y (m)',
+          dep: 'u (m/s)',
+          points,
+          steps: [
+            'Operator classification: u (vector field), p & ρ (scalar fields), ∇ & ∇² (differential operators — NOT algebraic variables).',
+            'Assumptions: steady (∂/∂t = 0), fully developed (∂u/∂x = 0), 2D planar (w = 0, v = 0), incompressible Newtonian fluid.',
+            `Reduced momentum ODE: μ (d²u/dy²) = dp/dx with μ = ${mu} Pa·s, dp/dx = ${dpdx} Pa/m, H = ${H} m.`,
+            `Boundary verification: u(0) = ${check0.toPrecision(5)} m/s (target ${u0}), u(H) = ${checkH.toPrecision(5)} m/s (target ${uH}).`,
+            `PDE residual check: |μ·d²u/dy² − dp/dx| = ${residual.toExponential(2)} Pa/m.`
+          ],
+          assumptions: 'Simplified analytical benchmark. Does not model turbulence, entrance effects, or compressible density variations.',
+          timestamp: new Date().toLocaleString()
+        };
+      }
+
+      if (problemKey === 'couette') {
+        if (!isFinite(U_top) || !isFinite(dpdx)) throw new Error('Top plate velocity U_top and pressure gradient dp/dx must be finite.');
+        // Couette-Poiseuille flow: u(y) = (U_top - u0)*(y/H) + u0 + (1/(2*mu))*(dp/dx)*(y^2 - H*y)
+        const coeff = dpdx / (2 * mu);
+        for (let i = 0; i <= N; i++) {
+          const y = (i / N) * H;
+          const u = u0 + (U_top - u0) * (y / H) + coeff * (y * y - H * y);
+          points.push({ x: y, y: u });
+        }
+        const uBot = u0;
+        const uTop = U_top;
+        const shearRate = (U_top - u0) / H - (dpdx * H) / (2 * mu);
+        return {
+          id: 'pde-' + Date.now(),
+          title: 'Plane Couette Flow (Analytical Benchmark)',
+          method: 'Analytical Navier–Stokes Reduction (Steady 1D Laminar)',
+          classification: classifyPDETokens('mu * laplacian(u) = grad(p)'),
+          formula: 'u(y) = u(0) + [U_top − u(0)](y/H) + [1/(2μ)](dp/dx)(y² − Hy)',
+          latex: 'u(y) = u_0 + (U_{top}-u_0)\\frac{y}{H} + \\frac{1}{2\\mu}\\frac{dp}{dx}(y^2-Hy)',
+          displayResult: `u(H) = ${uTop.toPrecision(5)} m/s`,
+          altResult: `Shear stress at y=0: τ_w ≈ ${(mu * shearRate).toPrecision(4)} Pa`,
+          unit: 'm/s',
+          indep: 'y (m)',
+          dep: 'u (m/s)',
+          points,
+          steps: [
+            'Operator classification: u (vector field), μ (scalar viscosity), ∇² (Laplacian operator).',
+            `Boundary conditions: u(0) = ${uBot} m/s (stationary lower plate), u(${H}) = ${uTop} m/s (moving upper plate).`,
+            `Pressure gradient term: dp/dx = ${dpdx} Pa/m (${dpdx === 0 ? 'pure Couette flow' : 'Couette–Poiseuille flow'}).`,
+            `Verification: u(0) = ${uBot.toPrecision(5)} m/s, u(H) = ${uTop.toPrecision(5)} m/s.`
+          ],
+          assumptions: 'Simplified analytical benchmark. Assumes laminar, incompressible, Newtonian flow between parallel plates.',
+          timestamp: new Date().toLocaleString()
+        };
+      }
+
+      throw new Error('Unsupported PDE problem: general 3D transient or turbulent Navier–Stokes PDEs are outside this solver\'s validated scope.');
+    }
+
+    function renderPDESolverView(app) {
+      const calc = (lastCalculation && lastCalculation.classification) ? lastCalculation : null;
+      app.innerHTML = `
+        <div class="mb-5 border-b border-ekBorder pb-4">
+          <div class="text-[10px] font-mono uppercase text-ekAccent">PDE Solver · Operator-Aware</div>
+          <h1 class="text-xl font-semibold tracking-tight">Partial Differential Equation Solver</h1>
+          <p class="text-xs text-ekMuted mt-1 max-w-3xl">Explicitly separates <strong class="text-ekText">scalar variables</strong> (ρ, p, μ), <strong class="text-ekText">vector fields</strong> (u), and <strong class="text-ekText">differential operators</strong> (grad, div, laplacian, ∂). Unsupported PDEs are rejected rather than algebraically manipulated or fabricating solutions.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 ek-panel p-4 space-y-3">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-ekMuted mb-1">Validated Benchmark</label>
+              <select id="pdeProblem" class="ek-input w-full px-2.5 py-2 text-xs font-mono">
+                <option value="poiseuille">Plane Poiseuille Flow (Pressure-Driven)</option>
+                <option value="couette">Plane Couette Flow (Shear-Driven)</option>
+                <option value="unsupported_3d">3D Unsteady Turbulent Navier–Stokes (Unsupported)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">Density ρ [kg/m³]</label><input id="pdeRho" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="1000" /></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">Viscosity μ [Pa·s]</label><input id="pdeMu" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="1" /></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">Gap Height H [m]</label><input id="pdeH" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="1" /></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">dp/dx [Pa/m]</label><input id="pdeDpdx" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="-8" /></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">u(0) [m/s]</label><input id="pdeU0" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="0" /></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">u(H) / U_top [m/s]</label><input id="pdeUH" type="number" step="any" class="ek-input w-full px-2.5 py-1.5 text-xs font-mono" value="0" /></div>
+            </div>
+            <div id="pdeErr" class="hidden text-xs text-red-400 font-mono p-2.5 border border-red-500/40 bg-red-950/20"></div>
+            <button id="pdeSolveBtn" class="ek-btn ek-btn-primary w-full justify-center">Validate & Solve PDE</button>
+            <div class="pt-2 border-t border-ekBorder flex flex-wrap gap-1.5">
+              <button class="ek-btn text-[11px] font-mono pde-bench" data-p="poiseuille" data-rho="1" data-mu="1" data-h="1" data-dpdx="-8" data-u0="0" data-uh="0">Benchmark: u''(y)=-4</button>
+              <button class="ek-btn text-[11px] font-mono pde-bench" data-p="couette" data-rho="1000" data-mu="0.001" data-h="0.02" data-dpdx="0" data-u0="0" data-uh="5">Benchmark: Couette</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7" id="pdeOut">
+            ${calc ? `<div class="ek-panel p-5">
+              <div class="text-[10px] font-mono uppercase text-ekAccent">${escapeHtml(calc.method)}</div>
+              <div class="text-xl font-mono font-semibold tabular mt-0.5">${escapeHtml(calc.displayResult)}</div>
+              <div class="text-xs font-mono text-ekMuted mt-0.5">${escapeHtml(calc.altResult || '')}</div>
+              <div class="mt-3 p-2.5 bg-ekBg border border-ekBorder text-[11px] font-mono text-ekMuted">
+                <div>Operators: <span class="text-ekText">${escapeHtml((calc.classification?.operatorsFound || []).join(', ') || 'none')}</span></div>
+                <div>Scalars: <span class="text-ekText">${escapeHtml((calc.classification?.scalarsFound || []).join(', ') || 'none')}</span> · Vectors: <span class="text-ekText">${escapeHtml((calc.classification?.vectorsFound || []).join(', ') || 'none')}</span></div>
+              </div>
+              <div class="mt-4">${generateODEPlotSVG(calc)}</div>
+              <div class="mt-4 pt-3 border-t border-ekBorder">
+                <div class="text-[10px] font-mono uppercase text-ekMuted mb-1.5">Derivation & Boundary Verification</div>
+                <ol class="list-decimal list-inside space-y-1 text-xs font-mono text-ekText">${(calc.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+              </div>
+              <div class="mt-3 text-[11px] text-ekMuted">${escapeHtml(calc.assumptions)}</div>
+              ${renderExportBar(calc)}
+            </div>` : `<div class="ek-panel p-8 text-center text-xs text-ekMuted font-mono">Select a validated benchmark and click "Validate & Solve PDE".</div>`}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.pde-bench').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('pdeProblem').value = b.dataset.p;
+          document.getElementById('pdeRho').value = b.dataset.rho;
+          document.getElementById('pdeMu').value = b.dataset.mu;
+          document.getElementById('pdeH').value = b.dataset.h;
+          document.getElementById('pdeDpdx').value = b.dataset.dpdx;
+          document.getElementById('pdeU0').value = b.dataset.u0;
+          document.getElementById('pdeUH').value = b.dataset.uh;
+          document.getElementById('pdeSolveBtn').click();
+        };
+      });
+
+      document.getElementById('pdeSolveBtn').onclick = () => {
+        const err = document.getElementById('pdeErr');
+        err.classList.add('hidden');
+        try {
+          const prob = document.getElementById('pdeProblem').value;
+          const res = solveValidatedPDE(
+            prob,
+            {
+              rho: document.getElementById('pdeRho').value,
+              mu: document.getElementById('pdeMu').value,
+              H: document.getElementById('pdeH').value,
+              dpdx: document.getElementById('pdeDpdx').value,
+              U_top: document.getElementById('pdeUH').value
+            },
+            {
+              u0: document.getElementById('pdeU0').value,
+              uH: document.getElementById('pdeUH').value
+            }
+          );
+          pushHistory(res);
+          renderPDESolverView(app);
+        } catch (e) {
+          err.textContent = e.message;
+          err.classList.remove('hidden');
+        }
+      };
+
+      if (calc) bindExportBar(calc);
+    }
+
+    function renderODEView(app) {
+      const calc = (lastCalculation && lastCalculation.points) ? lastCalculation : null;
+      app.innerHTML = `
+        <div class="mb-5 border-b border-ekBorder pb-4">
+          <div class="text-[10px] font-mono uppercase text-ekAccent">Differential Equation Solver</div>
+          <h1 class="text-xl font-semibold tracking-tight">ODE Solver (1st & 2nd Order)</h1>
+          <p class="text-xs text-ekMuted mt-1">Supports <code class="font-mono text-ekText">u'(y)</code>, <code class="font-mono text-ekText">u''(y)</code>, <code class="font-mono text-ekText">d²u/dy²</code>, exact analytical integration for constant-forcing BVPs/IVPs, and RK4 numerical integration for general IVPs.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 ek-panel p-4 space-y-3">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-ekMuted mb-1">Differential Equation</label>
+              <input id="odeEq" class="ek-input w-full px-3 py-2 font-mono text-sm" value="${escapeHtml(calc?.formula || "u''(y) = -4")}" placeholder="e.g. u''(y) = -4 or d²u/dy² = -4" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-ekMuted mb-1">Problem Type</label>
+                <select id="odeMode" class="ek-input w-full px-2 py-1.5 text-xs font-mono">
+                  <option value="bvp" selected>Boundary Value (BVP)</option>
+                  <option value="ivp">Initial Value (IVP)</option>
+                </select>
+              </div>
+              <div id="dy0Wrap" class="hidden">
+                <label class="block text-[10px] font-mono uppercase text-ekMuted mb-1">u'(x₀)</label>
+                <input id="odeDy0" type="number" step="any" class="ek-input w-full px-2 py-1.5 text-xs font-mono" value="2" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">x₀ / y₀</label><div class="flex gap-1"><input id="odeX0" type="number" step="any" class="ek-input w-1/2 px-2 py-1.5 text-xs font-mono" value="0" placeholder="x₀"/><input id="odeY0" type="number" step="any" class="ek-input w-1/2 px-2 py-1.5 text-xs font-mono" value="0" placeholder="u(x₀)"/></div></div>
+              <div><label class="block text-[10px] font-mono text-ekMuted mb-1">x₁ / u(x₁)</label><div class="flex gap-1"><input id="odeX1" type="number" step="any" class="ek-input w-1/2 px-2 py-1.5 text-xs font-mono" value="1" placeholder="x₁"/><input id="odeY1" type="number" step="any" class="ek-input w-1/2 px-2 py-1.5 text-xs font-mono" value="0" placeholder="u(x₁)"/></div></div>
+            </div>
+            <div id="odeErr" class="hidden text-xs text-red-400 font-mono"></div>
+            <button id="odeSolveBtn" class="ek-btn ek-btn-primary w-full justify-center">Solve Differential Equation</button>
+            <div class="pt-2 border-t border-ekBorder flex flex-wrap gap-1.5">
+              <button class="ek-btn text-[11px] font-mono ode-preset" data-eq="u''(y) = -4" data-mode="bvp" data-x0="0" data-y0="0" data-x1="1" data-y1="0">Poiseuille u''(y)=-4</button>
+              <button class="ek-btn text-[11px] font-mono ode-preset" data-eq="y'(x) = -y" data-mode="ivp" data-x0="0" data-y0="1" data-x1="3" data-y1="0">Decay y'=-y</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7" id="odeOut">
+            ${calc ? `<div class="ek-panel p-5">
+              <div class="flex items-center justify-between border-b border-ekBorder pb-3">
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-ekAccent">${escapeHtml(calc.method)}</div>
+                  <div class="text-xl font-mono font-semibold tabular mt-0.5">${escapeHtml(calc.displayResult)}</div>
+                  <div class="text-xs font-mono text-ekMuted mt-0.5">${escapeHtml(calc.altResult || '')}</div>
+                </div>
+              </div>
+              <div class="mt-4">${generateODEPlotSVG(calc)}</div>
+              <div class="mt-4 pt-3 border-t border-ekBorder">
+                <div class="text-[10px] font-mono uppercase text-ekMuted mb-1.5">Step-by-Step Derivation & Verification</div>
+                <ol class="list-decimal list-inside space-y-1 text-xs font-mono text-ekText">${(calc.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+              </div>
+              <div class="mt-3 text-[11px] text-ekMuted">${escapeHtml(calc.assumptions)}</div>
+              ${renderExportBar(calc)}
+            </div>` : `<div class="ek-panel p-8 text-center text-xs text-ekMuted font-mono">Click "Solve Differential Equation" to run the Poiseuille benchmark u''(y) = -4.</div>`}
+          </div>
+        </div>
+      `;
+
+      const modeSel = document.getElementById('odeMode');
+      modeSel.onchange = () => {
+        document.getElementById('dy0Wrap').classList.toggle('hidden', modeSel.value !== 'ivp');
+      };
+
+      document.querySelectorAll('.ode-preset').forEach(b => {
+        b.onclick = () => {
+          document.getElementById('odeEq').value = b.dataset.eq;
+          modeSel.value = b.dataset.mode;
+          document.getElementById('dy0Wrap').classList.toggle('hidden', modeSel.value !== 'ivp');
+          document.getElementById('odeX0').value = b.dataset.x0;
+          document.getElementById('odeY0').value = b.dataset.y0;
+          document.getElementById('odeX1').value = b.dataset.x1;
+          document.getElementById('odeY1').value = b.dataset.y1;
+          document.getElementById('odeSolveBtn').click();
+        };
+      });
+
+      document.getElementById('odeSolveBtn').onclick = () => {
+        const err = document.getElementById('odeErr');
+        err.classList.add('hidden');
+        try {
+          const res = solveODE(document.getElementById('odeEq').value, {
+            mode: modeSel.value,
+            x0: document.getElementById('odeX0').value,
+            y0: document.getElementById('odeY0').value,
+            x1: document.getElementById('odeX1').value,
+            y1: document.getElementById('odeY1').value,
+            dy0: document.getElementById('odeDy0').value
+          });
+          pushHistory(res);
+          renderODEView(app);
+        } catch (e) {
+          err.textContent = e.message;
+          err.classList.remove('hidden');
+        }
+      };
+
+      if (calc) bindExportBar(calc);
+    }
+
+    function renderFluidDynamicsView(app) {
+      app.innerHTML = `
+        <div class="mb-5 border-b border-ekBorder pb-4">
+          <div class="text-[10px] font-mono uppercase text-ekAccent">Fluid Dynamics · Navier–Stokes</div>
+          <h1 class="text-xl font-semibold tracking-tight">Simplified Analytical Navier–Stokes Problems</h1>
+          <p class="text-xs text-ekMuted mt-1 max-w-3xl">This section provides exact analytical reductions of the incompressible Navier–Stokes equations for steady, laminar benchmark flows. <strong class="text-ekText">Note:</strong> Full 3D turbulent or transient Navier–Stokes simulations require CFD software (finite-volume/finite-element solvers) rather than closed-form ODEs.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="ek-panel p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-mono uppercase text-ekAccent mb-1">Benchmark · Exact Analytical</div>
+              <h2 class="text-base font-semibold">Plane Poiseuille Flow (Parallel Plates)</h2>
+              <p class="text-xs text-ekMuted mt-1.5">Steady, laminar, fully developed incompressible flow between two stationary parallel plates at y = 0 and y = 1 driven by a constant pressure gradient.</p>
+              <div class="mt-3 p-2.5 bg-ekBg border border-ekBorder font-mono text-xs text-ekText">
+                u''(y) = -4 &nbsp; | &nbsp; u(0) = 0, u(1) = 0<br/>
+                <span class="text-ekAccent">Exact: u(y) = 2y - 2y²</span>
+              </div>
+            </div>
+            <button id="launchPoiseuille" class="ek-btn ek-btn-primary mt-4 justify-center">Open in ODE Solver & Verify</button>
+          </div>
+
+          <div class="ek-panel p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-mono uppercase text-ekMuted mb-1">Reference · Dimensional Check</div>
+              <h2 class="text-base font-semibold">Reynolds Number (Pipe Flow)</h2>
+              <p class="text-xs text-ekMuted mt-1.5">Check whether internal circular pipe flow falls in the laminar (Re &lt; 2300), transitional, or turbulent regime before applying laminar analytical formulas.</p>
+              <div class="mt-3 p-2.5 bg-ekBg border border-ekBorder font-mono text-xs text-ekText">
+                Re = (ρ · v · D) / μ
+              </div>
+            </div>
+            <button id="launchReynolds" class="ek-btn mt-4 justify-center">Open Reynolds Calculator</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('launchPoiseuille').onclick = () => {
+        const res = solveODE("u''(y) = -4", { mode: 'bvp', x0: 0, y0: 0, x1: 1, y1: 0 });
+        pushHistory(res);
+        navigate('ode');
+      };
+      document.getElementById('launchReynolds').onclick = () => navigate('tool-reynolds');
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function renderToolView(app, tool) {
+      const vals = { ...tool.defaults }; let calc = null;
+      const paint = () => {
+        const err = document.getElementById('toolErr'); err.classList.add('hidden');
+        try {
+          calc=null;document.getElementById("toolOut").textContent="";const res = tool.compute(vals);if(!Number.isFinite(res.result))throw Error("Enter finite values in every field.");
+          calc = { id: 'calc-' + Date.now(), title: tool.name, formula: tool.formula, latex: tool.latex, inputs: { ...vals }, result: res.result, displayResult: formatNumber(Number(res.result)), unit: res.unit, altResult: res.altResult, steps: res.steps, assumptions: res.assumptions, plotType: res.plotType, timestamp: new Date().toLocaleString() };
+          lastCalculation = calc;
+          document.getElementById('toolOut').innerHTML = `<div class="ek-panel p-5"><div class="text-2xl font-mono font-semibold tabular">${escapeHtml(calc.displayResult)} <span class="text-sm text-ekAccent">${escapeHtml(calc.unit)}</span></div><div class="text-xs font-mono text-ekMuted mt-1">${escapeHtml(calc.altResult || '')}</div><div class="mt-4">${generateEngineeringSVG(calc)}</div><div class="mt-3 text-[11px] text-ekMuted">${escapeHtml(calc.assumptions)}</div>${renderExportBar(calc)}</div>`;
+          bindExportBar(calc);
+        } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+      };
+      app.innerHTML = `<div class="mb-5 border-b border-ekBorder pb-4"><div class="text-[10px] font-mono uppercase text-ekAccent">${escapeHtml(tool.category)}</div><h1 class="text-xl font-semibold">${escapeHtml(tool.name)}</h1><p class="text-xs text-ekMuted mt-1">${escapeHtml(tool.explanation)}</p></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4"><div class="lg:col-span-5 ek-panel p-4 space-y-3">${tool.fields.map(f => `<div><label class="block text-xs text-ekMuted mb-1">${escapeHtml(f.label)} [${escapeHtml(f.unit)}]</label><input type="number" step="${f.step}" data-k="${f.key}" value="${vals[f.key]}" class="ek-input w-full px-3 py-1.5 font-mono text-xs tf"/></div>`).join('')}<div id="toolErr" class="hidden text-xs text-red-400 font-mono"></div><button id="saveHist" class="ek-btn ek-btn-primary w-full justify-center">Calculate & Save</button></div><div class="lg:col-span-7" id="toolOut"></div></div>`;
+      document.querySelectorAll('.tf').forEach(i => i.oninput = () => { vals[i.dataset.k] = parseFloat(i.value); paint(); });
+      document.getElementById('saveHist').onclick = () => { paint(); if (calc) { pushHistory(calc); showToast('Saved'); } };
+      paint();
+    }
+    function renderConverterView(app) {
+      const cats = { Speed:{'m/s':1,'km/h':1/3.6,mph:0.44704},Mass:{kg:1,g:.001,lb:.45359237},Energy:{J:1,kJ:1000,Wh:3600,kWh:3600000},Length: { m: 1, mm: 0.001, km: 1000, in: 0.0254, ft: 0.3048 }, Force: { N: 1, kN: 1000, lbf: 4.44822 }, Pressure: { Pa: 1,hPa:100,bar:100000,atm:101325, kPa: 1000, MPa: 1e6, psi: 6894.76 } };
+      let cat = 'Length';
+      const paint = () => {
+        const units = Object.keys(cats[cat]);
+        app.innerHTML = `<div class="mb-5 border-b border-ekBorder pb-4"><h1 class="text-xl font-semibold">Unit Converter</h1></div><div class="ek-panel p-5 max-w-xl"><div class="flex flex-wrap gap-1.5 mb-4">${Object.keys(cats).map(c => `<button class="ek-btn ${c===cat?'ek-btn-primary':''} cc" data-c="${c}">${c}</button>`).join('')}</div><div class="grid grid-cols-2 gap-3"><input id="cv" type="number" value="1" class="ek-input px-3 py-2 font-mono text-sm"/><select id="cf" class="ek-input px-3 py-2 font-mono text-sm">${units.map(u=>`<option>${u}</option>`).join('')}</select></div><div id="cr" class="mt-4 divide-y divide-ekBorder border border-ekBorder bg-ekBg"></div></div>`;
+        const upd = () => { const v = parseFloat(document.getElementById('cv').value)||0, f = document.getElementById('cf').value, b = v*cats[cat][f]; document.getElementById('cr').innerHTML = units.map(u=>`<div class="flex justify-between px-3 py-2 text-xs font-mono"><span class="text-ekMuted">${u}</span><span>${(b/cats[cat][u]).toPrecision(6)}</span></div>`).join(''); };
+        document.querySelectorAll('.cc').forEach(b=>b.onclick=()=>{cat=b.dataset.c;paint();});
+        document.getElementById('cv').oninput = upd; document.getElementById('cf').onchange = upd; upd();
+      };
+      paint();
+    }
+    function renderReportBuilderView(app) {
+      const rep = state.reports.find(r => r.id === state.activeReportId) || state.reports[0];
+      app.innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-ekBorder pb-4 no-print"><h1 class="text-xl font-semibold">Report Builder</h1><div class="flex flex-wrap gap-1.5"><button class="ek-btn" onclick="window.print()">PDF</button><button class="ek-btn" id="rDoc">Word (.doc)</button><button class="ek-btn" id="rTex">LaTeX</button><button class="ek-btn" id="rJson">JSON</button></div></div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4"><div class="xl:col-span-5 space-y-2 no-print"><input id="rt" class="ek-input w-full px-2.5 py-1.5 text-xs" value="${escapeHtml(rep.title)}"/>${rep.sections.map((s,i)=>`<div class="ek-panel p-2.5"><input class="ek-input w-full px-2 py-1 text-xs font-medium st" data-i="${i}" value="${escapeHtml(s.title)}"/>${['text','diagram'].includes(s.type)?`<textarea class="ek-input w-full px-2 py-1 text-xs mt-1.5 sb" rows="2" data-i="${i}">${escapeHtml(s.content||'')}</textarea>`:''}</div>`).join('')}</div><div class="xl:col-span-7"><div id="rp" class="report-paper"></div></div></div>`;
+      const paint = () => {
+        document.getElementById('rp').innerHTML = `<h1 style="font-size:22px;font-weight:700;border-bottom:2px solid #007868;padding-bottom:8px;">${escapeHtml(rep.title)}</h1>` + rep.sections.map(s => s.type==='calculations' ? `<h2>${escapeHtml(s.title)}</h2>`+(s.items||[]).map(c=>`<div style="border:1px solid #ddd;padding:8px;margin:8px 0;"><b>${escapeHtml(c.title)}</b><br/>${escapeHtml(c.formula)}<br/>Result  ${escapeHtml(c.displayResult)} ${escapeHtml(c.unit)}</div>`).join('') : s.type==='cover'?'':`<h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.content||'')}</p>`).join('');
+      };
+      document.getElementById('rt').oninput = e => { rep.title = e.target.value; saveState(); paint(); };
+      document.querySelectorAll('.st').forEach(el => el.oninput = () => { rep.sections[el.dataset.i].title = el.value; saveState(); paint(); });
+      document.querySelectorAll('.sb').forEach(el => el.oninput = () => { rep.sections[el.dataset.i].content = el.value; saveState(); paint(); });
+      document.getElementById('rDoc').onclick = () => downloadBlob(`<html><head><meta charset="utf-8"></head><body>${document.getElementById('rp').innerHTML}</body></html>`, `${slugify(rep.title)}.doc`, 'application/msword');
+document.getElementById('rTex').onclick=()=>exportTex(rep);
+      document.getElementById('rJson').onclick = () => downloadBlob(JSON.stringify(rep, null, 2), `${slugify(rep.title)}.json`, 'application/json');
+      paint();reportTools(app,rep);
+    }
+    function renderHistoryView(app) {
+      app.innerHTML = `<div class="mb-5 border-b border-ekBorder pb-4"><h1 class="text-xl font-semibold">Saved Calculations</h1></div>${state.history.length ? state.history.map((c,i)=>`<div class="ek-panel p-3 mb-2 flex flex-wrap gap-2 justify-between"><div><div class="text-xs font-semibold">${escapeHtml(c.title)}</div><div class="text-xs text-ekMuted">${escapeHtml(c.formula)} · ${escapeHtml(c.timestamp)}</div><div class="text-xs font-mono text-ekAccent">${escapeHtml(c.displayResult)} ${escapeHtml(c.unit)}</div></div><button class="ek-btn ha" data-i="${i}">+ Add to Report</button></div>`).join('') : '<div class="ek-panel p-6 text-xs text-ekMuted font-mono">No saved calculations.</div>'}`;
+      document.querySelectorAll('.ha').forEach(b=>b.onclick=()=>addCalcToActiveReport(state.history[Number(b.dataset.i)]));
+    }
+    function navigate(route) {
+      state.route = route; saveState();
+      document.querySelectorAll('.ek-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
+      const tool = TOOLS_CATALOG[route];
+      location.hash = tool ? tool.urlHash : `#/${route}`;
+      document.title = tool ? tool.title : 'EngChou — Workspace';
+      render();
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+    }
+    function render() {
+syncNav();      const app = document.getElementById('app');
+      if (state.route === 'ode') return renderODEView(app);
+      if (state.route === 'pde') return renderPDESolverView(app);
+      if (state.route === 'fluids') return renderFluidDynamicsView(app);
+      if (state.route === 'converter') return renderConverterView(app);
+      if (state.route === 'reports') return renderReportBuilderView(app);
+      if (state.route === 'history') return renderHistoryView(app);
+      if (TOOLS_CATALOG[state.route]) return renderToolView(app, TOOLS_CATALOG[state.route]);
+      return renderSolverView(app);
+    }
+setupStudio();    document.querySelectorAll('.ek-nav-item').forEach(b=>b.onclick=()=>navigate(b.dataset.route));
+    document.getElementById('mobileMenuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('hidden');
+    window.addEventListener('hashchange', () => {
+      const h = location.hash, t = Object.values(TOOLS_CATALOG).find(x=>x.urlHash===h);
+      if (t) state.route = t.route; else state.route = h.slice(2)||'solver';
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

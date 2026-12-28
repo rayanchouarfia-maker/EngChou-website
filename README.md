@@ -1,6 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36905374/README.md)
-# EngChou-website
-EngChou is an engineering web application designed to simplify mathematical calculations and problem-solving. Developing this project taught me logical thinking, software design, and the importance of accuracy, while strengthening my ability to transform theoretical knowledge into practical engineering tools.
 # EngChou
 
 This static app runs in your browser. Files stay in browser storage for this site and device. Use exports before clearing browser data. On a different domain, your old history will not appear automatically. Import JSON on the solver re-evaluates an individual formula. It does not import an entire report.
