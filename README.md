@@ -22,3 +22,9 @@ Open http://127.0.0.1:8080 on that computer. On Windows, use py in place of pyth
 ## Calculation limits
 
 Use for learning and preliminary calculations. Independent checking is necessary for design decisions. Trigonometric inputs use radians. For standalone arithmetic, 1x1000 means multiplication. Use * explicitly for products and an equals sign for equations. The symbolic solver targets the first unknown. Numerical substitution checks individual roots within an absolute tolerance of 1e-6, not completeness. The graph samples left minus right and can miss discontinuities. The PDE tool covers selected flow benchmarks only. Dew point uses typed inputs. Word downloads use Word-compatible HTML, and PDF uses the print dialog.
+##Sceenshots##
+
+<img width="1247" height="925" alt="Engchou4" src="https://github.com/user-attachments/assets/8c3b7b72-3763-46af-a617-4dfd592ac0d3" />
+<img width="1243" height="968" alt="Engchou3" src="https://github.com/user-attachments/assets/5a5d2dba-3cec-4982-88c1-32bb4158dcd3" />
+<img width="1233" height="956" alt="engchou2" src="https://github.com/user-attachments/assets/dd97cf13-09c2-42c9-b0ec-00e20bcd561e" />
+<img width="1233" height="962" alt="Engchou1" src="https://github.com/user-attachments/assets/648a93fe-7fa3-491f-b659-47f0491895e8" />
